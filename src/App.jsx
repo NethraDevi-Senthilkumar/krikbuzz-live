@@ -629,12 +629,16 @@ const handleLogout = () => {
   </div>
 
   <button
-    type="button"
-    onClick={submitPrediction}
-    disabled={!predictedWinner}
-  >
-    Submit Prediction
-  </button>
+  type="button"
+  onClick={submitPrediction}
+  disabled={
+    !predictedWinner ||
+    score.balls > 0 ||
+    score.status === 'completed'
+  }
+>
+  Submit Prediction
+</button>
 
   {predictionMessage && <p>{predictionMessage}</p>}
   {predictionError && <p className="chat-error">{predictionError}</p>}
