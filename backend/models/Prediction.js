@@ -8,35 +8,42 @@ const predictionSchema = new mongoose.Schema(
       index: true
     },
     roundId: {
-  type: Number,
-  required: true
-},
+      type: Number,
+      required: true
+    },
+    innings: {
+      type: Number,
+      required: true,
+      enum: [1, 2]
+    },
+    over: {
+      type: Number,
+      required: true,
+      min: 1,
+      max: 20
+    },
     userId: {
       type: String,
       required: true
     },
-    predictedWinner: {
+    bucket: {
       type: String,
       required: true,
-      enum: ['India', 'Australia']
+      enum: ['0-5', '6-10', '11+']
     },
     points: {
       type: Number,
       default: 0
-    },
-    createdAt: {
-      type: Date,
-      default: Date.now
     }
   },
   { timestamps: true }
 );
 
+// One prediction per fan for each over of each demo-match round.
 predictionSchema.index(
-  { matchId: 1, roundId: 1, userId: 1 },
-  { unique: true }
+  { matchId: 1, roundId: 1, innings: 1, over: 1, userId: 1 },
+  { unique: true, name: 'one_prediction_per_over_per_user' }
 );
 
 const Prediction = mongoose.model('Prediction', predictionSchema);
-
 export default Prediction;
