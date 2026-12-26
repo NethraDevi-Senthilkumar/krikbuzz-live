@@ -158,3 +158,69 @@ Project Objective
 Krikbuzz Live aims to demonstrate how real-time systems, AI integration, secure backend architecture, and interactive user experiences can come together to create an engaging cricket platform.
 
 Built for India AI Open 2026 National AI Hackathon.
+
+## Testing and Verification
+
+### Backend Contract Tests
+
+Run the backend contract tests:
+
+```bash
+cd backend
+npm test
+```
+
+The test suite checks:
+
+- Required API endpoint registration.
+- Authentication and administrator access.
+- Prediction validation and duplicate protection.
+- Chat validation, rate limiting, and AI moderation.
+- AI Match Assistant response safeguards.
+- Ball-history sequence recovery.
+- Leaderboard and Socket.IO event handling.
+
+### Frontend Production Build
+
+From the project root:
+
+```bash
+npm run build
+```
+
+These checks help verify backend contracts and frontend build readiness.
+
+### Realtime Load Test
+
+A Socket.IO load test was performed against the deployed backend.
+
+Test results:
+
+- 50 simulated clients connected successfully.
+- All 50 clients received 10 consecutive ball updates.
+- Measured difference between the earliest and latest client receipt times was 11–44 milliseconds across those updates.
+- All 50 clients disconnected cleanly after the test.
+
+Note: The test used clients running from one test machine. Receipt-time spread measures fanout consistency, not absolute server-to-client delivery latency. It does not independently prove the one-second delivery requirement across geographically distributed networks.
+
+## AI Walkthrough Preparation
+
+### 1. How does a reconnecting fan receive missed balls?
+
+Each ball update has a sequence number. The frontend tracks the latest received sequence number. When a fan reconnects, it requests ball history using the `since` parameter and applies newer events while ignoring stale updates.
+
+### 2. How does the AI Match Assistant avoid inventing statistics?
+
+The Match Assistant uses current server-side match data to construct answers. It provides grounded responses for supported questions and a fallback response when the requested information is unavailable.
+
+### 3. What would become a bottleneck at 100,000 fans?
+
+The current single-server architecture would face increased Socket.IO connection and event-delivery load, along with database read and write pressure.
+
+Potential scaling improvements include:
+
+- Horizontal backend scaling.
+- Redis adapter for Socket.IO.
+- Message queues for event distribution.
+- Database indexing and caching.
+- CDN delivery for static assets.
