@@ -116,7 +116,7 @@ GET| "/api/health"| Backend health check
 POST| "/api/auth/signup"| Fan registration
 POST| "/api/auth/login"| User login
 GET| "/api/matches"| Retrieve matches
-GET| "/api/matches/:id/balls?since=:seq"| Retrieve ball history
+GET| "/api/matches/:id/balls?since=<seq>"| Retrieve ball history
 POST| "/api/matches/:id/predictions"| Submit prediction
 GET| "/api/matches/:id/leaderboard"| Retrieve leaderboard
 POST| "/api/matches/:id/chat"| Send chat message
@@ -224,3 +224,53 @@ Potential scaling improvements include:
 - Message queues for event distribution.
 - Database indexing and caching.
 - CDN delivery for static assets.
+
+## AI Usage Log
+
+AI tools were used during development to assist with:
+- Planning the application architecture and development workflow.
+- Debugging frontend and backend issues.
+- Reviewing API contracts, authentication, and authorization.
+- Preparing and improving automated tests.
+- Designing grounded, match-aware responses for the AI Match Assistant.
+- Improving documentation and preparing technical walkthrough explanations.
+
+All generated code and suggestions were reviewed, tested, and integrated by the developer. The final implementation and project decisions were made by the developer.
+
+## Test Login Instructions
+
+### Fan Account
+1. Open the deployed application.
+2. Click Sign In.
+3. Create a fan account using the Sign Up option.
+4. Log in with the registered email and password.
+5. Explore live scores, predictions, leaderboard, chat, and AI Match Assistant.
+
+### Admin Account
+An admin account is initialized using the backend environment variables.
+
+Admin access credentials are provided separately for authorized evaluation. Admin users can access administrative match simulation features.
+
+### Security Note
+Never publish real passwords, API keys, JWT secrets, or database connection strings in this repository.
+
+## Feature Status
+
+### Completed
+- Fan and admin authentication with role-based access.
+- Live cricket score dashboard.
+- Automatic ball-by-ball match simulation.
+- Real-time updates using Socket.IO.
+- Reconnection and missed-ball recovery.
+- Fan predictions and leaderboard.
+- Real-time fan chat.
+- Chat rate limiting and AI moderation.
+- Match-aware AI assistant.
+- Admin-only manual match simulation.
+- Automated backend contract tests.
+- Public frontend and backend deployment.
+
+### Optional Bonus Features — Not Implemented
+- Wicket push notifications.
+- Progressive Web App (PWA) and offline scorecard.
+- Voice-based Ask the Match.
