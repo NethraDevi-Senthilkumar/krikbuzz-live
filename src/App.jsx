@@ -5,7 +5,8 @@ import './App.css';
 const API_URL = import.meta.env.VITE_API_URL;
 
 function App() {
-  const [score, setScore] = useState({
+  const [score, setScore] = useState(() => {
+  const defaultScore = {
     runs: 0,
     wickets: 0,
     balls: 0,
@@ -15,9 +16,52 @@ function App() {
     innings: 1,
     sequence: 0,
     result: null
-  });
+  };
+
+  try {
+    const savedScore = localStorage.getItem('krikbuzz-offline-score');
+    return savedScore
+      ? { ...defaultScore, ...JSON.parse(savedScore) }
+      : defaultScore;
+  } catch {
+    return defaultScore;
+  }
+});
+useEffect(() => {
+  localStorage.setItem(
+    'krikbuzz-offline-score',
+    JSON.stringify(score)
+  );
+}, [score]);
+const [notificationsEnabled, setNotificationsEnabled] = useState(
+  () => localStorage.getItem('krikbuzz-wicket-notifications') === 'true'
+);
+ const enableWicketNotifications = async () => {
+  if (notificationsEnabled) {
+    localStorage.setItem('krikbuzz-wicket-notifications', 'false');
+    setNotificationsEnabled(false);
+    return;
+  }
+
+  if (!('Notification' in window)) {
+    alert('Your browser does not support notifications.');
+    return;
+  }
+
+  const permission = await Notification.requestPermission();
+
+  if (permission === 'granted') {
+    localStorage.setItem('krikbuzz-wicket-notifications', 'true');
+    setNotificationsEnabled(true);
+    alert('Wicket notifications enabled!');
+  } else {
+    localStorage.setItem('krikbuzz-wicket-notifications', 'false');
+    setNotificationsEnabled(false);
+  }
+};
 
   const lastSequenceRef = useRef(0);
+  const lastWicketsRef = useRef(score.wickets);
   const [showLogin, setShowLogin] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -45,25 +89,58 @@ function App() {
   useEffect(() => {
     let active = true;
     const socket = io(API_URL);
+    
+  
+   
+const applyBall = (ball, notify = false) => {
+  console.log('APPLY BALL CALLED:', {
+  seq: ball.seq,
+  notify,
+  savedPreference: localStorage.getItem('krikbuzz-wicket-notifications')
+});
+  if (!active || ball.seq <= lastSequenceRef.current) return;
 
-    const applyBall = (ball) => {
-      if (!active || ball.seq <= lastSequenceRef.current) return;
-      lastSequenceRef.current = ball.seq;
+  lastSequenceRef.current = ball.seq;
 
-      setScore(previousScore => ({
-        ...previousScore,
-        runs: ball.runs,
-        wickets: ball.wickets,
-        balls: ball.balls,
-        battingTeam: ball.battingTeam,
-        bowlingTeam: ball.bowlingTeam,
-        innings: ball.innings,
-        status: ball.status,
-        sequence: ball.seq
-      }));
-    };
+  const wicketFell =
+    Number(ball.wickets) > Number(lastWicketsRef.current);
+
+  lastWicketsRef.current = Number(ball.wickets);
+
+  setScore(previousScore => ({
+    ...previousScore,
+    runs: ball.runs,
+    wickets: ball.wickets,
+    balls: ball.balls,
+    battingTeam: ball.battingTeam,
+    bowlingTeam: ball.bowlingTeam,
+    innings: ball.innings,
+    status: ball.status,
+    sequence: ball.seq
+  }));
+ console.log('WICKET NOTIFICATION CHECK:', {
+  notify,
+  wicketFell,
+  savedPreference: localStorage.getItem('krikbuzz-wicket-notifications'),
+  permission: Notification.permission
+});
+  if (
+    notify &&
+    wicketFell &&
+    localStorage.getItem('krikbuzz-wicket-notifications') === 'true' &&
+    'Notification' in window &&
+    Notification.permission === 'granted'
+  ) {
+    console.log('NOTIFICATION BLOCK EXECUTED');
+    new Notification('Wicket!', {
+      body: `${ball.battingTeam} lost a wicket!`
+    });
+  }
+};
+
 
     const applyMatchUpdate = (match) => {
+      console.log('APPLY MATCH UPDATE CALLED');
       if (!active || match.sequence < lastSequenceRef.current) return;
 
       lastSequenceRef.current = Math.max(
@@ -110,7 +187,7 @@ function App() {
       }
     };
 
-    socket.on('ball_update', applyBall);
+    socket.on('ball_update',ball => applyBall(ball,true));
     socket.on('chat_message', message => {
       setChatMessages(previous => {
         const combined = [...previous, message];
@@ -358,6 +435,12 @@ function App() {
                 score.status === 'completed' ? '● COMPLETED' : '● UPCOMING'}
             </span>
           </div>
+          <div className="notification-control">
+  <button onClick={enableWicketNotifications}>
+  {notificationsEnabled ? 'Disable Wicket Notifications' : 'Enable Wicket Notifications'}
+</button>
+</div>
+
 
           <div className="score-card">
             <div className="match-info">

@@ -622,3 +622,33 @@ footer {
   padding: 6px 0;
   color: #dce6ee;
 }
+
+.notification-control {
+  margin: 16px 0 22px;
+}
+
+.notification-control button {
+  background: #16a34a;
+  color: #ffffff;
+  border: 1px solid #22c55e;
+  padding: 12px 22px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 14px rgba(34, 197, 94, 0.2);
+}
+
+.notification-control button:hover:not(:disabled) {
+  background: #15803d;
+  transform: translateY(-2px);
+}
+
+.notification-control button:disabled {
+  background: #164e35;
+  color: #dcfce7;
+  border-color: #22c55e;
+  cursor: default;
+  opacity: 1;
+}
