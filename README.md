@@ -239,6 +239,13 @@ All generated code and suggestions were reviewed, tested, and integrated by the 
 
 ## Test Login Instructions
 
+### Demo Fan Account
+
+- Website: https://krikbuzz-live-nu-lovat.vercel.app/
+- Email: krikbuzzjudge@example.com
+- Password: JudgeDemo@2026
+- Role: Fan
+
 ### Fan Account
 1. Open the deployed application.
 2. Click Sign In.
