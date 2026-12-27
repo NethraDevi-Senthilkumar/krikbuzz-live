@@ -254,9 +254,10 @@ Admin access credentials are provided separately for authorized evaluation. Admi
 ### Security Note
 Never publish real passwords, API keys, JWT secrets, or database connection strings in this repository.
 
-## Feature Status
+Feature Status
 
-### Completed
+Completed
+
 - Fan and admin authentication with role-based access.
 - Live cricket score dashboard.
 - Automatic ball-by-ball match simulation.
@@ -270,7 +271,11 @@ Never publish real passwords, API keys, JWT secrets, or database connection stri
 - Automated backend contract tests.
 - Public frontend and backend deployment.
 
-### Optional Bonus Features — Not Implemented
-- Wicket push notifications.
-- Progressive Web App (PWA) and offline scorecard.
+Optional Bonus Features — Implemented
+
+- Browser-based wicket notifications with enable/disable controls.
+- Progressive Web App (PWA) with offline app access and last-score restoration.
+
+Optional Bonus Feature — Not Implemented
+
 - Voice-based Ask the Match.
